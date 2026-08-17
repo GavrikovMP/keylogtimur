@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>click indicator</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  #box { height: 100%; background: #000; transition: background .07s linear; }
+  #status {
+    position: fixed; left: 10px; bottom: 8px;
+    font: 12px ui-monospace, monospace; color: #666;
+  }
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<div id="box"></div>
+<div id="status">подключение…</div>
+
+<script>
+$(function () {
+  var colors = { green: "#15b215", red: "#cc1414", black: "#000000" };
+
+  // токен уже в адресе страницы: /s/<token> -> /s/<token>/events
+  var url = location.pathname.replace(/\/+$/, "") + "/events";
+  var es = new EventSource(url);
+
+  es.onopen = function () { $("#status").text("на связи"); };
+
+  es.onmessage = function (e) {
+    $("#box").css("background", colors[e.data] || "#000");
+  };
+
+  // EventSource переподключается сам
+  es.onerror = function () { $("#status").text("переподключение…"); };
+});
+</script>
+</body>
+</html>
